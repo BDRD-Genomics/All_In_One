@@ -30,9 +30,17 @@ outdir                             <- args$out_dir
 
 #pre_trim_post_trim_qc_stats_excel <- openxlsx::read.xlsx(pre_trim_post_trim_qc_stats_excel)
 host_removed_multiqc_csv <- read.csv(host_removed_multiqc_csv)
-host_removed_samples_idx <- grepl("_host_removed", host_removed_multiqc_csv$Sample, ignore.case=TRUE)
+sample_names <- trimws(as.character(host_removed_multiqc_csv$Sample))
+host_removed_samples_idx <- grepl(
+    "_host_removed_(sr|lr)$", sample_names, ignore.case = TRUE
+)
+#host_removed_samples_idx <- grepl("_host_removed", host_removed_multiqc_csv$Sample, ignore.case=TRUE)
 host_removed_samples <- host_removed_multiqc_csv[host_removed_samples_idx,]
-host_mapped_samples_idx  <- !grepl("_host_removed", host_removed_multiqc_csv$Sample, ignore.case=TRUE)
+#host_mapped_samples_idx  <- !grepl("_host_removed", host_removed_multiqc_csv$Sample, ignore.case=TRUE)
+
+host_mapped_samples_idx <- grepl(
+    "_host_(sr|lr)$", sample_names, ignore.case = TRUE 
+)
 host_mapped_samples <- host_removed_multiqc_csv[host_mapped_samples_idx,]
 # strip host from sample name
 host_mapped_samples$Sample  <- sub("_host.*", "", host_mapped_samples$Sample )
@@ -68,4 +76,5 @@ colnames(total_df) <- c("Sample","Host_Num_Reads","Sum_Length","Avg_Length","GC"
 #row.names(total_df) <- pre_trim_multiqc_csv$Sample
 
 #write.table(total_df,paste0(outdir,"qc_stats_final.tsv"),quote=FALSE,row.names=FALSE,sep='\t')
+dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 write.xlsx(total_df,paste0(outdir,"qc_stats_host_removed.xlsx"))

@@ -24,14 +24,28 @@ rRNA_removed_multiqc_csv           <- args$in_rRNA_removed_csv
 outdir                             <- args$out_dir
 # rRNA Removed
 rRNA_removed_multiqc_csv <- read.csv(rRNA_removed_multiqc_csv)
-rRNA_removed_idx <- grepl("_host_contaminant_", rRNA_removed_multiqc_csv$Sample, ignore.case=TRUE)
-rRNA_removed_samples <- rRNA_removed_multiqc_csv[rRNA_removed_idx,]
-# rRNA 
-rRNA_reads_idx  <- !grepl("_host_contaminant_", rRNA_removed_multiqc_csv$Sample, ignore.case=TRUE)
-rRNA_reads <- rRNA_removed_multiqc_csv[rRNA_reads_idx,]
-# strip host from sample name
-rRNA_removed_samples$Sample  <- sub("_host.*", "", rRNA_removed_samples$Sample )
-rRNA_reads$Sample <- sub("_rRNA.*", "", rRNA_reads$Sample )
+
+removed_pattern <- "_host_contaminant_rRNA_removed_(pe|LR)$"
+rrna_pattern <- "_rRNA$"
+
+rRNA_removed_idx <- grepl(
+  removed_pattern, rRNA_removed_multiqc_csv$Sample, ignore.case = TRUE
+)
+
+rRNA_reads_idx <- grepl(
+  rrna_pattern, rRNA_removed_multiqc_csv$Sample, ignore.case = TRUE
+)
+
+rRNA_removed_samples <- rRNA_removed_multiqc_csv[rRNA_removed_idx, ]
+rRNA_reads <- rRNA_removed_multiqc_csv[rRNA_reads_idx, ]
+
+rRNA_removed_samples$Sample <- sub(
+  removed_pattern, "", rRNA_removed_samples$Sample, ignore.case = TRUE
+)
+
+rRNA_reads$Sample <- sub(
+  rrna_pattern, "", rRNA_reads$Sample, ignore.case = TRUE
+)
 
 colnames(rRNA_removed_samples) <- c("Sample", "Percent_Duplicates", "Percent_GC", "Avg_Sequence_Length","Median_Sequence_Length","Percent_Fails","Total_Sequences")
 colnames(rRNA_reads) <- c("Sample", "Percent_Duplicates", "Percent_GC", "Avg_Sequence_Length","Median_Sequence_Length","Percent_Fails","Total_Sequences")
@@ -63,4 +77,5 @@ colnames(total_df) <- c("Sample","rRNA_Num_Reads","Sum_Length","Avg_Length","GC"
 #row.names(total_df) <- pre_trim_multiqc_csv$Sample
 
 #write.table(total_df,paste0(outdir,"qc_stats_final.tsv"),quote=FALSE,row.names=FALSE,sep='\t')
+dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 write.xlsx(total_df,paste0(outdir,"qc_stats_rRNA_removed.xlsx"))
